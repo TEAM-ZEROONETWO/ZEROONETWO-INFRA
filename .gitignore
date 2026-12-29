@@ -1,0 +1,41 @@
+# Terraform 상태와 실행 파일 (비밀번호, 계정 정보가 들어갈 수 있음)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+.terraform.tfstate.lock.info
+.terraformrc
+terraform.rc
+*.log
+
+# 실제 값이 들어가는 변수 파일
+*.tfvars
+*.tfvars.json
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# 비밀값과 키
+.env
+*.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.secret
+.aws/
+credentials
+credentials.*
+
+# 개인 도구 설정
+.idea/
+.vscode/
+*.iml
+*.code-workspace
+.omc/
+.claude/
+.DS_Store
+Thumbs.db
