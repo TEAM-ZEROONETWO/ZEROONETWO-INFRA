@@ -1,0 +1,57 @@
+name: PR
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  TF_IN_AUTOMATION: "true"
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.15.8
+      - run: terraform fmt -check -recursive
+      - name: Validate bootstrap
+        working-directory: bootstrap
+        run: terraform init -backend=false -input=false && terraform validate
+      - name: Validate and test dev
+        working-directory: envs/dev
+        run: terraform init -backend=false -input=false && terraform validate && terraform test
+
+  # AWS 준비가 끝나면 레포 변수 AWS_ENABLED를 true로 바꾼다. 포크에서 온 PR은 AWS 권한을 받지 못한다.
+  plan:
+    needs: validate
+    if: vars.AWS_ENABLED == 'true' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      TF_VAR_alert_email: ${{ secrets.ALERT_EMAIL }}
+      TF_VAR_initial_image_tag: ${{ vars.INITIAL_IMAGE_TAG }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.15.8
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ secrets.AWS_PR_ROLE_ARN }}
+          aws-region: ap-northeast-2
+          mask-aws-account-id: true
+      - working-directory: envs/dev
+        env:
+          STATE_BUCKET: ${{ secrets.TF_STATE_BUCKET }}
+        run: |
+          terraform init -input=false -backend-config="bucket=$STATE_BUCKET"
+          terraform plan -input=false -lock=false
