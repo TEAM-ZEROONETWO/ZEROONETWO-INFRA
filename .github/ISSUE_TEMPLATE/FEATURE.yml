@@ -1,0 +1,31 @@
+name: ✨ Feat
+description: 새로운 기능 또는 작업 단위를 정의합니다.
+title: "[FEAT] "
+labels: ["feature"]
+assignees: []
+
+body:
+  - type: textarea
+    attributes:
+      label: Description
+      description: 구현할 기능과 작업 목적을 간단히 설명해 주세요.
+      placeholder: 예) 사진을 저장할 비공개 S3 버킷을 추가합니다.
+    validations:
+      required: true
+
+  - type: textarea
+    attributes:
+      label: Tasks
+      description: 구현해야 할 작업을 체크리스트 형태로 작성해 주세요.
+      value: |
+        - [ ]
+    validations:
+      required: true
+
+  - type: textarea
+    attributes:
+      label: References
+      description: 관련 문서, 기획서, 디자인, 연관 이슈 등을 첨부해 주세요.
+      placeholder: 예) Notion, AWS 공식 문서, #123
+    validations:
+      required: false

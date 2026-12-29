@@ -1,0 +1,46 @@
+name: 🚨 Fix
+description: 버그 및 오류를 해결합니다.
+title: "[FIX] "
+labels: ["bug"]
+assignees: []
+
+body:
+  - type: textarea
+    attributes:
+      label: Description
+      description: 발생한 문제와 기대했던 동작을 설명해 주세요.
+      placeholder: |
+        예) 워커 람다가 SQS 메시지를 받지 못합니다.
+        메시지가 들어오면 워커 람다가 실행되어야 합니다.
+    validations:
+      required: true
+
+  - type: textarea
+    attributes:
+      label: Steps to Reproduce
+      description: 문제가 발생하는 과정을 순서대로 작성해 주세요.
+      placeholder: |
+        1. SQS에 메시지 전송
+        2. 워커 람다 로그 확인
+        3. 실행 기록이 없는 것을 확인
+    validations:
+      required: true
+
+  - type: textarea
+    attributes:
+      label: Fix Plan
+      description: 예상 원인과 수정 방향을 작성해 주세요.
+      placeholder: |
+        - [ ] 이벤트 연결 설정 확인
+        - [ ] 권한 수정
+        - [ ] plan 결과 확인
+    validations:
+      required: false
+
+  - type: textarea
+    attributes:
+      label: References
+      description: 관련 문서, 에러 로그, 스크린샷, 연관 이슈 등을 첨부해 주세요.
+      placeholder: 예) 에러 로그, plan 결과, #123
+    validations:
+      required: false
