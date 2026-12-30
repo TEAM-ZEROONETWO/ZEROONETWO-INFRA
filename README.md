@@ -75,7 +75,7 @@ CS 에이전트 서비스의 AWS 인프라를 Terraform으로 관리한다. 앱 
 
 비밀번호는 Parameter Store에 먼저 저장되고, DB는 그 값을 읽어 쓴다. DB 생성이 실패했다면 `Apply`를 다시 실행하면 된다.
 
-비밀번호를 바꿀 때는 `envs/dev/variables.tf`의 `db_password_version` 기본값을 1 올려 PR로 적용한다. 적용하는 동안 잠시 DB 연결이 실패할 수 있다.
+비밀번호를 바꿀 때는 `envs/dev/variables.tf`의 `db_password_version` 기본값을 1 올려 PR로 적용한다. 적용하는 동안 잠시 DB 연결이 실패할 수 있으므로 서비스를 쓰지 않는 시간에 바꾸고, `Apply`가 끝난 뒤 앱이 DB에 접속하는지 확인한다.
 
 **바꾸는 중에 실패하면 다시 실행해도 맞춰지지 않는다.** Terraform은 비밀번호가 아니라 버전 숫자만 비교하고, 실패해도 새 숫자를 기록할 수 있기 때문이다. plan에 `No changes`가 나와도 원인을 고친 뒤 숫자를 **한 번 더** 올려 적용한다.
 
