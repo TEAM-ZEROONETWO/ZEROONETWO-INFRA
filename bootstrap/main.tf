@@ -40,17 +40,19 @@ resource "aws_ecr_repository" "backend" {
   }
 }
 
+# 배포한 이미지는 모두 태그가 있다. 실행 중이거나 되돌릴 때 필요한 이미지를 지우지 않도록 자동 삭제에서 뺀다.
 resource "aws_ecr_lifecycle_policy" "backend" {
   repository = aws_ecr_repository.backend.name
 
   policy = jsonencode({
     rules = [{
       rulePriority = 1
-      description  = "최근 이미지 30개만 보관"
+      description  = "태그 없는 이미지만 7일 뒤 삭제"
       selection = {
-        tagStatus   = "any"
-        countType   = "imageCountMoreThan"
-        countNumber = 30
+        tagStatus   = "untagged"
+        countType   = "sinceImagePushed"
+        countUnit   = "days"
+        countNumber = 7
       }
       action = { type = "expire" }
     }]

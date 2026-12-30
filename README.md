@@ -103,6 +103,8 @@ terraform destroy -var="alert_email=<알림 주소>" -var="initial_image_tag=<�
 
 **DB 데이터도 함께 사라지고**, 사진이 남아 있으면 버킷 삭제에서 멈춘다. 실행 후 콘솔에서 NAT Gateway, Elastic IP, RDS가 남아 있지 않은지 확인한다.
 
+ECR에서는 태그 없는 이미지만 자동으로 지운다. 배포한 이미지는 계속 쌓이므로, 필요 없어지면 `live`가 쓰는 이미지와 되돌릴 이미지를 빼고 직접 지운다.
+
 다시 만들 때는 `INITIAL_IMAGE_TAG`를 ECR에 남아 있는 태그로 바꾸고 `Apply`를 실행한다. API 주소가 바뀌므로 백엔드 레포의 `API_URL`도 고친다.
 
 ## 공개 레포 주의사항
