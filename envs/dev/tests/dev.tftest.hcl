@@ -1,21 +1,32 @@
 # AWS 계정 없이 실행되는 검사. 실제 자원은 만들지 않는다.
-mock_provider "aws" {
-  mock_data "aws_iam_policy_document" {
-    defaults = {
-      json = "{\"Version\":\"2012-10-17\",\"Statement\":[]}"
-    }
-  }
+# 가짜 provider(mock_provider)는 비밀번호를 읽는 ephemeral 자원을 지원하지 않아, 실제 provider로 plan까지만 만든다.
+provider "aws" {
+  region                      = "ap-northeast-2"
+  access_key                  = "test"
+  secret_key                  = "test"
+  skip_credentials_validation = true
+  skip_metadata_api_check     = true
+  skip_requesting_account_id  = true
+}
 
-  mock_data "aws_availability_zones" {
-    defaults = {
-      names = ["ap-northeast-2a", "ap-northeast-2b", "ap-northeast-2c"]
-    }
+override_data {
+  target = data.aws_caller_identity.current
+  values = {
+    account_id = "123456789012"
   }
+}
 
-  mock_data "aws_caller_identity" {
-    defaults = {
-      account_id = "123456789012"
-    }
+override_data {
+  target = data.aws_ecr_repository.backend
+  values = {
+    repository_url = "123456789012.dkr.ecr.ap-northeast-2.amazonaws.com/zeroonetwo-backend"
+  }
+}
+
+override_data {
+  target = module.network.data.aws_availability_zones.available
+  values = {
+    names = ["ap-northeast-2a", "ap-northeast-2b", "ap-northeast-2c"]
   }
 }
 

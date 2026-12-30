@@ -1,8 +1,22 @@
 # 비밀번호는 쓰기 전용 인자로 넘겨 Terraform 상태 파일에 남기지 않는다.
-# 비밀번호를 바꾸거나 DB를 새로 만들 때는 password_version을 올려 DB와 Parameter Store를 함께 갱신한다.
+# Parameter Store에 먼저 저장하고 DB는 그 값을 읽는다. DB 생성이 실패해도 다시 실행하면 같은 비밀번호를 쓴다.
 ephemeral "random_password" "db" {
   length  = 32
   special = false
+}
+
+resource "aws_ssm_parameter" "db_password" {
+  name             = "${var.parameter_prefix}/DB_PASSWORD"
+  type             = "SecureString"
+  value_wo         = ephemeral.random_password.db.result
+  value_wo_version = var.password_version
+}
+
+ephemeral "aws_ssm_parameter" "db_password" {
+  arn = aws_ssm_parameter.db_password.arn
+
+  # 비밀번호를 바꿀 때 이전 값을 읽지 않도록 저장이 끝난 뒤에 읽는다.
+  depends_on = [aws_ssm_parameter.db_password]
 }
 
 resource "aws_db_subnet_group" "this" {
@@ -18,7 +32,7 @@ resource "aws_db_instance" "this" {
 
   db_name             = var.db_name
   username            = var.username
-  password_wo         = ephemeral.random_password.db.result
+  password_wo         = ephemeral.aws_ssm_parameter.db_password.value
   password_wo_version = var.password_version
 
   allocated_storage = 20
@@ -36,14 +50,4 @@ resource "aws_db_instance" "this" {
   final_snapshot_identifier = (
     var.deletion_protection ? "${var.name}-final" : null
   )
-}
-
-resource "aws_ssm_parameter" "db_password" {
-  name             = "${var.parameter_prefix}/DB_PASSWORD"
-  type             = "SecureString"
-  value_wo         = ephemeral.random_password.db.result
-  value_wo_version = var.password_version
-
-  # DB 생성이 실패했을 때 서로 다른 비밀번호가 남지 않게 한다.
-  depends_on = [aws_db_instance.this]
 }
