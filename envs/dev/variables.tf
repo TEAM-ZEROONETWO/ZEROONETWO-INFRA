@@ -19,6 +19,12 @@ variable "initial_image_tag" {
   type        = string
 }
 
+variable "db_password_version" {
+  description = "DB 비밀번호를 바꿀 때 1씩 올린다. 이전 값으로 되돌리지 않는다."
+  type        = number
+  default     = 1
+}
+
 variable "allowed_origins" {
   description = "API와 사진 업로드를 허용할 프론트엔드 주소"
   type        = list(string)

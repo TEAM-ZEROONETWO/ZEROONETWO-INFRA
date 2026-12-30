@@ -25,6 +25,7 @@ module "database" {
   subnet_ids        = module.network.db_subnet_ids
   security_group_id = module.network.db_security_group_id
   parameter_prefix  = local.parameter_prefix
+  password_version  = var.db_password_version
 }
 
 module "storage" {
@@ -62,6 +63,7 @@ module "compute" {
   environment = {
     DB_URL                                     = module.database.jdbc_url
     DB_USERNAME                                = module.database.username
+    DB_PASSWORD_VERSION                        = tostring(var.db_password_version) # 비밀번호를 바꾸면 람다도 새로 시작해 새 값을 읽게 한다.
     JOB_QUEUE_URL                              = module.messaging.queue_url
     JOB_QUEUE_ARN                              = module.messaging.queue_arn
     PHOTO_BUCKET                               = module.storage.bucket_name
